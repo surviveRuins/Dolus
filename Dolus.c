@@ -1,8 +1,18 @@
 #include <stdint.h>
+#include <string.h>
 #include <stdio.h>
 #include <gcrypt.h>
 #include <limits.h>
 #include <math.h>
+
+
+void printHash(unsigned char * hashDigestBytes) {
+    for(int i = 0; i < 32; i++) {
+      printf("%02x", hashDigestBytes[i]);
+    }
+    printf("\n");
+}
+
 
 int main(void) {
 
@@ -17,23 +27,24 @@ int main(void) {
   unsigned int startIter = 1000000000;
   unsigned int endIter = UINT_MAX;
 
-  // Test case with gcrypt implementation ready with a test string.
-  // Successful hash, verified against sha256sum
-
-  unsigned char d[32];
-  gcry_md_hash_buffer(GCRY_MD_SHA256, d, "hello123", 8);
-  for (int i = 0; i < 32; i++) {
-    printf("%02x", d[i]);
-  }
-
-    
- 
-
   while(1) {
+
+    unsigned char hashDigestBytes[32];
+    unsigned char start_iter_str[11];
+    snprintf(start_iter_str, 11, "%u", startIter);
+
+    gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 10);
+
+    if(hashDigestBytes[0] == 0xAE) {
+      printHash(hashDigestBytes);
+    }
+
     startIter += 1;    
+
     if(startIter == endIter) {
       break;
     }
+
   }
 
   unsigned int tmp = startIter - 1000000000;
