@@ -16,6 +16,11 @@ void printHash(unsigned char * hashDigestBytes) {
 
 int main(void) {
 
+  unsigned char deceptiveHashStringPointer[64];
+  deceptiveHashStringPointer="2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67";
+  
+  printf("%ulld", *deceptiveHashStringPointer);
+
   if (!gcry_check_version(GCRYPT_VERSION)) {
     printf(GCRYPT_VERSION);
   }
@@ -27,16 +32,35 @@ int main(void) {
   unsigned int startIter = 1000000000;
   unsigned int endIter = UINT_MAX;
 
+  //
+
+  unsigned char hashDigestBytes[32];
+  unsigned char start_iter_str[11];
+
+  // 
+  
+  unsigned char hashInput[32];
+  unsigned char predictArray[32];
+
+  for(int i = 0; i < 32; i++) {
+    predictArray[i] = 0x00;
+  }
+
+  
+
   while(1) {
 
-    unsigned char hashDigestBytes[32];
-    unsigned char start_iter_str[11];
     snprintf(start_iter_str, 11, "%u", startIter);
 
     gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 10);
 
-    if(hashDigestBytes[0] == 0xAE) {
-      printHash(hashDigestBytes);
+    for(int i = 0; i < 32; i++) {
+      printf("%02x ", hashDigestBytes[i]);
+      printf("%02x", predictArray[i]);
+      printf("\n");
+      if(hashDigestBytes[i] == predictArray[i]) {
+          //printHash(hashDigestBytes);
+      }
     }
 
     startIter += 1;    
