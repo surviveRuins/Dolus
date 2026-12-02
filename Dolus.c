@@ -13,13 +13,13 @@ void printHash(unsigned char * hashDigestBytes) {
     printf("\n");
 }
 
+static int hex2bin(const char *hex, unsigned char *out, size_t outlen) {
+    for (size_t i = 0; i < outlen; i++)
+        if (sscanf(hex + 2*i, "%2hhx", &out[i]) != 1) return -1;
+    return 0;
+}
 
 int main(void) {
-
-  unsigned char deceptiveHashStringPointer[64];
-  deceptiveHashStringPointer="2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67";
-  
-  printf("%ulld", *deceptiveHashStringPointer);
 
   if (!gcry_check_version(GCRYPT_VERSION)) {
     printf(GCRYPT_VERSION);
@@ -32,21 +32,16 @@ int main(void) {
   unsigned int startIter = 1000000000;
   unsigned int endIter = UINT_MAX;
 
-  //
+  // Define/Prepare hashDigestOutput and iterator
 
   unsigned char hashDigestBytes[32];
   unsigned char start_iter_str[11];
 
-  // 
-  
-  unsigned char hashInput[32];
-  unsigned char predictArray[32];
+  // Input of deceptive String
 
-  for(int i = 0; i < 32; i++) {
-    predictArray[i] = 0x00;
-  }
-
-  
+  unsigned char legitimateHashString[64] = "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67";
+  unsigned char legitimateHashBytes[32];
+  hex2bin((const char *)legitimateHashString, legitimateHashBytes, 32);  
 
   while(1) {
 
@@ -54,21 +49,27 @@ int main(void) {
 
     gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 10);
 
-    for(int i = 0; i < 32; i++) {
-      printf("%02x ", hashDigestBytes[i]);
-      printf("%02x", predictArray[i]);
-      printf("\n");
-      if(hashDigestBytes[i] == predictArray[i]) {
-          //printHash(hashDigestBytes);
-      }
-    }
-
-    startIter += 1;    
-
+    startIter += 1;
     if(startIter == endIter) {
       break;
     }
 
+    // Ensure the first 3 (of 32) bytes are printed only if they match the legitimateHashBytes
+    int firstBytesCounter = 1;
+    for(int i = 0; i <= 2; i++) {
+      if(hashDigestBytes[i] == legitimateHashBytes[i]) {
+        firstBytesCounter += 1;
+        printf("%02x", hashDigestBytes[i]);
+      } else {
+        break;
+      }
+    }
+
+    if(firstBytesCounter == 4) {
+      printf("\n");
+    }
+        
+    //printHash(hashDigestBytes);
   }
 
   unsigned int tmp = startIter - 1000000000;
