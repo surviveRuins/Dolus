@@ -43,7 +43,7 @@ int main(void) {
   unsigned char legitimateHashBytes[32];
   hex2bin((const char *)legitimateHashString, legitimateHashBytes, 32);  
 
-  while(1) {
+  while(startIter != 2000000000) {
 
     snprintf(start_iter_str, 11, "%u", startIter);
 
@@ -56,16 +56,16 @@ int main(void) {
 
     // Ensure the first 3 (of 32) bytes are printed only if they match the legitimateHashBytes
     int firstBytesCounter = 1;
-    for(int i = 0; i <= 2; i++) {
+    for(int i = 0; i <= 3; i++) {
       if(hashDigestBytes[i] == legitimateHashBytes[i]) {
         firstBytesCounter += 1;
-        printf("%02x", hashDigestBytes[i]);
       } else {
         break;
       }
     }
 
     if(firstBytesCounter == 4) {
+      printHash(hashDigestBytes);
       printf("\n");
     }
         
