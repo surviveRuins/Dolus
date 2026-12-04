@@ -5,10 +5,17 @@
 #include <limits.h>
 #include <math.h>
 
+#define ANSI_COLOR_RED     "\x1b[31m"
+#define ANSI_COLOR_RESET   "\x1b[0m"
 
-void printHash(unsigned char * hashDigestBytes) {
+
+void printHash(unsigned char * hashDigestBytes, int firstBytesCounter) {
     for(int i = 0; i < 32; i++) {
-      printf("%02x", hashDigestBytes[i]);
+      if(i < firstBytesCounter) {
+        printf("%02x", hashDigestBytes[i]);
+      } else {
+        printf("%02x", hashDigestBytes[i]);
+      }
     }
     printf("\n");
 }
@@ -43,7 +50,13 @@ int main(void) {
   unsigned char legitimateHashBytes[32];
   hex2bin((const char *)legitimateHashString, legitimateHashBytes, 32);  
 
+  // Random float so the runs aren't deterministic, increases offs of matching legitmate String
+
+  float r = rand() / 1000000000.f;
+
   while(startIter != 2000000000) {
+
+    int iterWithSalt = startIter * r;
 
     snprintf(start_iter_str, 11, "%u", startIter);
 
@@ -54,9 +67,9 @@ int main(void) {
       break;
     }
 
-    // Ensure the first 3 (of 32) bytes are printed only if they match the legitimateHashBytes
-    int firstBytesCounter = 1;
-    for(int i = 0; i <= 3; i++) {
+    // Ensure the first 4 (of 32) bytes are printed only if they match the legitimateHashBytes
+    int firstBytesCounter = 0;
+    for(int i = 0; i < 2; i++) {
       if(hashDigestBytes[i] == legitimateHashBytes[i]) {
         firstBytesCounter += 1;
       } else {
@@ -64,12 +77,10 @@ int main(void) {
       }
     }
 
-    if(firstBytesCounter == 4) {
-      printHash(hashDigestBytes);
+    if(firstBytesCounter == 2) {
+      printHash(hashDigestBytes, firstBytesCounter);
       printf("\n");
     }
-        
-    //printHash(hashDigestBytes);
   }
 
   unsigned int tmp = startIter - 1000000000;
