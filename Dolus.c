@@ -51,40 +51,41 @@ int main(void) {
   unsigned char legitimateHashBytes[32];
   hex2bin((const char *)legitimateHashString, legitimateHashBytes, 32);  
 
-  // Random float so the runs aren't deterministic, increases offs of matching legitmate String
+  // "Random" input, so the program runs aren't deterministic, increases odds of matching legitmate String
 
-  srand((unsigned)time(NULL));
-  float r = (float)rand() / (float)RAND_MAX;
+  struct timespec ts;
+  timespec_get(&ts, TIME_UTC); // get current timestamp millis
 
   // Main Iter
 
   while(startIter != endIter) {
 
-    int iterWithSalt = startIter * r;
+    unsigned int iterWithSalt = startIter * (unsigned)(ts.tv_sec ^ (ts.tv_nsec >> 10));
 
-    snprintf(start_iter_str, 11, "%u", iterWithSalt);
+    snprintf(start_iter_str, sizeof(start_iter_str), "%u", iterWithSalt);
 
     gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 10);
 
     startIter += 1;
-    if(startIter == endIter) {
-      break;
-    }
 
     // Ensure the first 4 (of 32) bytes are printed only if they match the legitimateHashBytes
     int firstBytesCounter = 0;
-    int deceptiveHexBytesAtStart = 2;   // Set this to the amount of hex bytes(e.g 0xA0 so one hex byte equals 2 bytes of digest you get at the end of the day)
+    int deceptiveHexBytesAtStart = 3;   // Set this to the amount of hex bytes(e.g 0xA0 so one hex byte equals 2 bytes of digest you get at the end of the day)
     for(int i = 0; i < deceptiveHexBytesAtStart; i++) {
       if(hashDigestBytes[i] == legitimateHashBytes[i]) {
         firstBytesCounter += 1;
       } else {
-        break;
+        continue;
       }
     }
 
     if(firstBytesCounter == deceptiveHexBytesAtStart) {
       printHash(hashDigestBytes, firstBytesCounter);
       printf("\n");
+    }
+
+    if(startIter == endIter) {
+      break;
     }
   }
 
