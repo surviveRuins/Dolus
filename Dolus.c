@@ -43,7 +43,8 @@ int main(void) {
   // Define/Prepare hashDigestOutput and iterator
 
   unsigned char hashDigestBytes[32];
-  unsigned char start_iter_str[11];
+  unsigned char start_iter_str[64];
+  unsigned char bashScriptToRun[30] = "curl https://parrot.live";
 
   // Input of deceptive String
   
@@ -62,10 +63,11 @@ int main(void) {
 
     unsigned int iterWithSalt = startIter * (unsigned)(ts.tv_sec ^ (ts.tv_nsec >> 10));
 
-    snprintf(start_iter_str, sizeof(start_iter_str), "%u", iterWithSalt);
+    snprintf(start_iter_str, sizeof(start_iter_str), "#%u\n%s", iterWithSalt, bashScriptToRun);
+    //printf("%s", start_iter_str);
 
-    gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 10);
-
+    gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 64);
+    
     startIter += 1;
 
     // Ensure the first 4 (of 32) bytes are printed only if they match the legitimateHashBytes
@@ -81,7 +83,12 @@ int main(void) {
 
     if(firstBytesCounter == deceptiveHexBytesAtStart) {
       printHash(hashDigestBytes, firstBytesCounter);
+      printf("\nThe following bash script matches the first few bytes of the binary to impersonate:\n\n---------\n%s\n", start_iter_str);
       printf("\n");
+      unsigned char hashx[32];
+      gcry_md_hash_buffer(GCRY_MD_SHA256, hashx, start_iter_str, 64);
+      printHash(hashx, 3);
+
     }
 
     if(startIter == endIter) {
@@ -89,7 +96,7 @@ int main(void) {
     }
   }
 
-  unsigned int tmp = startIter - endIter;
+  unsigned int tmp = endIter - startIter;
   printf("\n\n\nhello, just iterated through %u numbers", tmp);
 
   // Output format of sha256 is hexadezimal, length is 64 chars: example ea6f856357f5c351106dc9073376898b9530444250457a3a0984c3c63beb4510
