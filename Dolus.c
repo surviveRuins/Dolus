@@ -63,16 +63,16 @@ int main(void) {
 
     unsigned int iterWithSalt = startIter * (unsigned)(ts.tv_sec ^ (ts.tv_nsec >> 10));
 
-    snprintf(start_iter_str, sizeof(start_iter_str), "#%u\n%s", iterWithSalt, bashScriptToRun);
+    snprintf(start_iter_str, sizeof(start_iter_str), "#%u\n%s\n", iterWithSalt, bashScriptToRun);
     //printf("%s", start_iter_str);
 
-    gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, 64);
+    gcry_md_hash_buffer(GCRY_MD_SHA256, hashDigestBytes, start_iter_str, strlen((char *)start_iter_str));
     
     startIter += 1;
 
     // Ensure the first 4 (of 32) bytes are printed only if they match the legitimateHashBytes
     int firstBytesCounter = 0;
-    int deceptiveHexBytesAtStart = 3;   // Set this to the amount of hex bytes(e.g 0xA0 so one hex byte equals 2 bytes of digest you get at the end of the day)
+    int deceptiveHexBytesAtStart = 4;   // Set this to the amount of hex bytes(e.g 0xA0 so one hex byte equals 2 bytes of digest you get at the end of the day)
     for(int i = 0; i < deceptiveHexBytesAtStart; i++) {
       if(hashDigestBytes[i] == legitimateHashBytes[i]) {
         firstBytesCounter += 1;
@@ -83,12 +83,8 @@ int main(void) {
 
     if(firstBytesCounter == deceptiveHexBytesAtStart) {
       printHash(hashDigestBytes, firstBytesCounter);
-      printf("\nThe following bash script matches the first few bytes of the binary to impersonate:\n\n---------\n%s\n", start_iter_str);
+      printf("\nThe following bash script matches the first few bytes of the binary to impersonate:\n\n---------\n%s---------", start_iter_str);
       printf("\n");
-      unsigned char hashx[32];
-      gcry_md_hash_buffer(GCRY_MD_SHA256, hashx, start_iter_str, 64);
-      printHash(hashx, 3);
-
     }
 
     if(startIter == endIter) {
