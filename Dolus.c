@@ -82,8 +82,9 @@ int main(void) {
     }
 
     if(firstBytesCounter == deceptiveHexBytesAtStart) {
+      printf("\nThe following bash script matches the first few bytes (see below) of the bash script to impersonate:\n\n");
       printHash(hashDigestBytes, firstBytesCounter);
-      printf("\nThe following bash script matches the first few bytes of the binary to impersonate:\n\n---------\n%s---------", start_iter_str);
+      printf("\n\n---------\n%s---------", start_iter_str);
       printf("\n");
     }
 
