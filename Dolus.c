@@ -37,8 +37,9 @@ int main(void) {
   // Start at 1 Billion, end at UINT_MAX, so round about a search space of 3 Billion, later add a salt
   // to this number to make it less deterministic --> find hashes for any desired deceptive integrity has
 
-  unsigned int startIter = 1000000000;
-  unsigned int endIter = UINT_MAX;
+  unsigned long startIter = 1000000000;
+  unsigned long endIter = 51234567890;
+  unsigned long numIterations = endIter - startIter;
 
   // Define/Prepare hashDigestOutput and iterator
 
@@ -61,7 +62,7 @@ int main(void) {
 
   while(startIter != endIter) {
 
-    unsigned int iterWithSalt = startIter * (unsigned)(ts.tv_sec ^ (ts.tv_nsec >> 10));
+    unsigned int iterWithSalt = startIter ^ (unsigned long)(ts.tv_sec ^ ((ts.tv_nsec >> 10) * 1337));
 
     snprintf(start_iter_str, sizeof(start_iter_str), "#%u\n%s\n", iterWithSalt, bashScriptToRun);
     //printf("%s", start_iter_str);
@@ -72,7 +73,7 @@ int main(void) {
 
     // Ensure the first 4 (of 32) bytes are printed only if they match the legitimateHashBytes
     int firstBytesCounter = 0;
-    int deceptiveHexBytesAtStart = 4;   // Set this to the amount of hex bytes(e.g 0xA0 so one hex byte equals 2 bytes of digest you get at the end of the day)
+    int deceptiveHexBytesAtStart = 5;   // Set this to the amount of hex bytes(e.g 0xA0, so one hex byte equals 2 bytes of digest)
     for(int i = 0; i < deceptiveHexBytesAtStart; i++) {
       if(hashDigestBytes[i] == legitimateHashBytes[i]) {
         firstBytesCounter += 1;
@@ -88,13 +89,13 @@ int main(void) {
       printf("\n");
     }
 
+    //if(startIter == endIter) {
     if(startIter == endIter) {
       break;
     }
   }
 
-  unsigned int tmp = endIter - startIter;
-  printf("\n\n\nhello, just iterated through %u numbers", tmp);
+  printf("\n\n\nFinished after computing %ul sha256 hashes", numIterations);
 
   // Output format of sha256 is hexadezimal, length is 64 chars: example ea6f856357f5c351106dc9073376898b9530444250457a3a0984c3c63beb4510
   
